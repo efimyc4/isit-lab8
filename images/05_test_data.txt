@@ -1,0 +1,15 @@
+BEGIN
+INSERT 0 20
+INSERT 0 1000
+INSERT 0 5000
+INSERT 0 250000
+COMMIT
+ANALYZE
+ANALYZE
+ANALYZE
+ANALYZE
+ attendance_rows 
+-----------------
+          250006
+(1 row)
+

@@ -1,0 +1,37 @@
+                           version                           
+-------------------------------------------------------------
+ PostgreSQL 16.11, compiled by Visual C++ build 1944, 64-bit
+(1 row)
+
+              List of relations
+ Schema |       Name       | Type  |  Owner   
+--------+------------------+-------+----------
+ public | attendance       | table | postgres
+ public | disciplines      | table | postgres
+ public | lessons          | table | postgres
+ public | student_profiles | table | postgres
+ public | students         | table | postgres
+ public | study_groups     | table | postgres
+ public | teachers         | table | postgres
+(7 rows)
+
+                                   Table "public.attendance"
+   Column   |            Type             | Collation | Nullable |           Default            
+------------+-----------------------------+-----------+----------+------------------------------
+ lesson_id  | integer                     |           | not null | 
+ student_id | integer                     |           | not null | 
+ group_id   | integer                     |           | not null | 
+ status     | character varying(10)       |           | not null | 'present'::character varying
+ marked_at  | timestamp without time zone |           | not null | LOCALTIMESTAMP
+ note       | character varying(200)      |           |          | 
+Indexes:
+    "attendance_pkey" PRIMARY KEY, btree (lesson_id, student_id)
+    "idx_attendance_group_status_time" btree (group_id, status, marked_at DESC, student_id)
+    "idx_attendance_status_time" btree (status, marked_at)
+    "idx_attendance_student_time" btree (student_id, marked_at DESC)
+Check constraints:
+    "attendance_status_check" CHECK (status::text = ANY (ARRAY['present'::character varying, 'absent'::character varying, 'late'::character varying, 'excused'::character varying]::text[]))
+Foreign-key constraints:
+    "attendance_lesson_group_fk" FOREIGN KEY (lesson_id, group_id) REFERENCES lessons(id, group_id) ON DELETE CASCADE
+    "attendance_student_group_fk" FOREIGN KEY (student_id, group_id) REFERENCES students(id, group_id) ON DELETE RESTRICT
+
