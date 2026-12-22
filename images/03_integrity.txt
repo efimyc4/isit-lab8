@@ -1,0 +1,15 @@
+BEGIN
+psql:C:/Users/User/.codex/.chatgpt-projects/g-p-6b0be1aa03dc81918de0b7d18b1a0dc6/.runtime/lab8-clean/sql/03_integrity.sql:87: NOTICE:  OK [23503] студент не может ссылаться на отсутствующую группу
+psql:C:/Users/User/.codex/.chatgpt-projects/g-p-6b0be1aa03dc81918de0b7d18b1a0dc6/.runtime/lab8-clean/sql/03_integrity.sql:87: NOTICE:  OK [23503] нельзя отметить студента чужой группы
+psql:C:/Users/User/.codex/.chatgpt-projects/g-p-6b0be1aa03dc81918de0b7d18b1a0dc6/.runtime/lab8-clean/sql/03_integrity.sql:87: NOTICE:  OK [23514] запрещён неизвестный статус
+psql:C:/Users/User/.codex/.chatgpt-projects/g-p-6b0be1aa03dc81918de0b7d18b1a0dc6/.runtime/lab8-clean/sql/03_integrity.sql:87: NOTICE:  OK [23502] имя студента обязательно
+psql:C:/Users/User/.codex/.chatgpt-projects/g-p-6b0be1aa03dc81918de0b7d18b1a0dc6/.runtime/lab8-clean/sql/03_integrity.sql:87: NOTICE:  OK [23505] номер студента уникален
+psql:C:/Users/User/.codex/.chatgpt-projects/g-p-6b0be1aa03dc81918de0b7d18b1a0dc6/.runtime/lab8-clean/sql/03_integrity.sql:87: NOTICE:  OK [23505] у студента может быть только один профиль
+psql:C:/Users/User/.codex/.chatgpt-projects/g-p-6b0be1aa03dc81918de0b7d18b1a0dc6/.runtime/lab8-clean/sql/03_integrity.sql:87: NOTICE:  OK [23505] отметку нельзя продублировать
+psql:C:/Users/User/.codex/.chatgpt-projects/g-p-6b0be1aa03dc81918de0b7d18b1a0dc6/.runtime/lab8-clean/sql/03_integrity.sql:87: NOTICE:  OK [23503] RESTRICT защищает используемую группу
+psql:C:/Users/User/.codex/.chatgpt-projects/g-p-6b0be1aa03dc81918de0b7d18b1a0dc6/.runtime/lab8-clean/sql/03_integrity.sql:87: NOTICE:  OK [23503] RESTRICT сохраняет студента с отметками
+psql:C:/Users/User/.codex/.chatgpt-projects/g-p-6b0be1aa03dc81918de0b7d18b1a0dc6/.runtime/lab8-clean/sql/03_integrity.sql:87: NOTICE:  OK CASCADE удалил отметки удалённого занятия
+psql:C:/Users/User/.codex/.chatgpt-projects/g-p-6b0be1aa03dc81918de0b7d18b1a0dc6/.runtime/lab8-clean/sql/03_integrity.sql:87: NOTICE:  OK SET NULL сохранил занятие без преподавателя
+psql:C:/Users/User/.codex/.chatgpt-projects/g-p-6b0be1aa03dc81918de0b7d18b1a0dc6/.runtime/lab8-clean/sql/03_integrity.sql:87: NOTICE:  OK CASCADE удалил профиль удалённого студента
+DO
+ROLLBACK

@@ -1,0 +1,82 @@
+@startuml
+!pragma layout smetana
+hide circle
+skinparam linetype ortho
+left to right direction
+title Учёт посещаемости студентов — ER-диаграмма
+
+entity "study_groups" as groups {
+  * id : INTEGER <<PK>>
+  --
+  * code : VARCHAR(20) <<UQ>>
+  * admission_year : SMALLINT
+}
+
+entity "students" as students {
+  * id : INTEGER <<PK>>
+  --
+  * group_id : INTEGER <<FK>>
+  * student_number : VARCHAR(20) <<UQ>>
+  * full_name : VARCHAR(120)
+  --
+  UNIQUE(id, group_id)
+}
+
+entity "student_profiles" as profiles {
+  * student_id : INTEGER <<PK, FK>>
+  --
+  email : VARCHAR(150) <<UQ>>
+  phone : VARCHAR(20)
+}
+
+entity "teachers" as teachers {
+  * id : INTEGER <<PK>>
+  --
+  * full_name : VARCHAR(120)
+  * email : VARCHAR(150) <<UQ>>
+}
+
+entity "disciplines" as disciplines {
+  * id : INTEGER <<PK>>
+  --
+  * code : VARCHAR(20) <<UQ>>
+  * title : VARCHAR(150)
+}
+
+entity "lessons" as lessons {
+  * id : INTEGER <<PK>>
+  --
+  * group_id : INTEGER <<FK>>
+  * discipline_id : INTEGER <<FK>>
+  teacher_id : INTEGER <<FK>>
+  * starts_at : TIMESTAMP
+  room : VARCHAR(20)
+  --
+  UNIQUE(group_id, starts_at)
+  UNIQUE(id, group_id)
+}
+
+entity "attendance" as attendance {
+  * lesson_id : INTEGER <<PK, FK>>
+  * student_id : INTEGER <<PK, FK>>
+  --
+  * group_id : INTEGER <<FK>>
+  * status : VARCHAR(10)
+  * marked_at : TIMESTAMP
+  note : VARCHAR(200)
+}
+
+groups ||--o{ students
+groups ||--o{ lessons
+students ||--o| profiles
+disciplines ||--o{ lessons
+teachers |o--o{ lessons
+students ||--o{ attendance
+lessons ||--o{ attendance
+
+note right of attendance
+  (lesson_id, group_id) → lessons
+  (student_id, group_id) → students
+  Отметка только для своей группы
+end note
+@enduml

@@ -1,0 +1,175 @@
+DROP INDEX
+1. Последние 20 отметок студента. До индекса
+psql:C:/Users/User/.codex/.chatgpt-projects/g-p-6b0be1aa03dc81918de0b7d18b1a0dc6/.runtime/lab8-clean/sql/06_optimization.sql:3: NOTICE:  index "idx_attendance_student_time" does not exist, skipping
+psql:C:/Users/User/.codex/.chatgpt-projects/g-p-6b0be1aa03dc81918de0b7d18b1a0dc6/.runtime/lab8-clean/sql/06_optimization.sql:3: NOTICE:  index "idx_attendance_group_status_time" does not exist, skipping
+psql:C:/Users/User/.codex/.chatgpt-projects/g-p-6b0be1aa03dc81918de0b7d18b1a0dc6/.runtime/lab8-clean/sql/06_optimization.sql:3: NOTICE:  index "idx_attendance_status_time" does not exist, skipping
+                                                              QUERY PLAN                                                               
+---------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=4708.17..4710.47 rows=20 width=19) (actual time=12.314..31.355 rows=20 loops=1)
+   Buffers: shared hit=1902
+   ->  Gather Merge  (cost=4708.17..4724.96 rows=146 width=19) (actual time=12.313..31.352 rows=20 loops=1)
+         Workers Planned: 1
+         Workers Launched: 1
+         Buffers: shared hit=1902
+         ->  Sort  (cost=3708.16..3708.53 rows=146 width=19) (actual time=6.316..6.316 rows=10 loops=2)
+               Sort Key: marked_at DESC
+               Sort Method: top-N heapsort  Memory: 27kB
+               Buffers: shared hit=1902
+               Worker 0:  Sort Method: quicksort  Memory: 25kB
+               ->  Parallel Seq Scan on attendance  (cost=0.00..3704.28 rows=146 width=19) (actual time=0.840..6.268 rows=125 loops=2)
+                     Filter: (student_id = 105)
+                     Rows Removed by Filter: 124878
+                     Buffers: shared hit=1866
+ Planning:
+   Buffers: shared hit=86
+ Planning Time: 0.357 ms
+ Execution Time: 31.394 ms
+(19 rows)
+
+CREATE INDEX
+1. После индекса
+                                                                     QUERY PLAN                                                                     
+----------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.42..34.21 rows=20 width=19) (actual time=0.031..0.035 rows=20 loops=1)
+   Buffers: shared hit=1 read=3
+   ->  Index Scan using idx_attendance_student_time on attendance  (cost=0.42..421.09 rows=249 width=19) (actual time=0.031..0.033 rows=20 loops=1)
+         Index Cond: (student_id = 105)
+         Buffers: shared hit=1 read=3
+ Planning:
+   Buffers: shared hit=18 read=1
+ Planning Time: 0.156 ms
+ Execution Time: 0.045 ms
+(9 rows)
+
+2. Последние отметки по уважительной причине в группе. До индекса
+                                                              QUERY PLAN                                                               
+---------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=5077.83..5080.13 rows=20 width=16) (actual time=11.805..36.114 rows=20 loops=1)
+   Buffers: shared hit=1909
+   ->  Gather Merge  (cost=5077.83..5103.24 rows=221 width=16) (actual time=11.804..36.111 rows=20 loops=1)
+         Workers Planned: 1
+         Workers Launched: 1
+         Buffers: shared hit=1909
+         ->  Sort  (cost=4077.82..4078.37 rows=221 width=16) (actual time=5.511..5.511 rows=10 loops=2)
+               Sort Key: marked_at DESC, student_id
+               Sort Method: top-N heapsort  Memory: 26kB
+               Buffers: shared hit=1909
+               Worker 0:  Sort Method: quicksort  Memory: 25kB
+               ->  Parallel Seq Scan on attendance  (cost=0.00..4071.94 rows=221 width=16) (actual time=1.629..5.465 rows=188 loops=2)
+                     Filter: ((group_id = 10) AND ((status)::text = 'excused'::text))
+                     Rows Removed by Filter: 124815
+                     Buffers: shared hit=1866
+ Planning:
+   Buffers: shared hit=15
+ Planning Time: 0.064 ms
+ Execution Time: 36.126 ms
+(19 rows)
+
+CREATE INDEX
+2. После индекса
+                                                                       QUERY PLAN                                                                        
+---------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.42..33.47 rows=20 width=16) (actual time=0.038..0.051 rows=20 loops=1)
+   Buffers: shared hit=20 read=3
+   ->  Index Scan using idx_attendance_group_status_time on attendance  (cost=0.42..620.04 rows=375 width=16) (actual time=0.037..0.049 rows=20 loops=1)
+         Index Cond: ((group_id = 10) AND ((status)::text = 'excused'::text))
+         Buffers: shared hit=20 read=3
+ Planning:
+   Buffers: shared hit=28 read=1
+ Planning Time: 0.192 ms
+ Execution Time: 0.060 ms
+(9 rows)
+
+3. Пропуски за один день. До индекса
+                                                                                           QUERY PLAN                                                                                           
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Gather  (cost=1000.00..5448.09 rows=85 width=16) (actual time=0.201..31.718 rows=80 loops=1)
+   Workers Planned: 1
+   Workers Launched: 1
+   Buffers: shared hit=1866
+   ->  Parallel Seq Scan on attendance  (cost=0.00..4439.59 rows=50 width=16) (actual time=0.186..7.207 rows=40 loops=2)
+         Filter: ((marked_at >= '2025-10-10 00:00:00'::timestamp without time zone) AND (marked_at < '2025-10-11 00:00:00'::timestamp without time zone) AND ((status)::text = 'absent'::text))
+         Rows Removed by Filter: 124963
+         Buffers: shared hit=1866
+ Planning:
+   Buffers: shared hit=7
+ Planning Time: 0.076 ms
+ Execution Time: 31.732 ms
+(12 rows)
+
+CREATE INDEX
+3. После индекса
+                                                                                          QUERY PLAN                                                                                          
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Index Scan using idx_attendance_status_time on attendance  (cost=0.42..254.09 rows=85 width=16) (actual time=0.029..0.087 rows=80 loops=1)
+   Index Cond: (((status)::text = 'absent'::text) AND (marked_at >= '2025-10-10 00:00:00'::timestamp without time zone) AND (marked_at < '2025-10-11 00:00:00'::timestamp without time zone))
+   Buffers: shared hit=80 read=3
+ Planning:
+   Buffers: shared hit=22 read=1
+ Planning Time: 0.181 ms
+ Execution Time: 0.097 ms
+(7 rows)
+
+4. Обычный индекс не ускоряет поиск подстроки в комментарии
+                                                  QUERY PLAN                                                   
+---------------------------------------------------------------------------------------------------------------
+ Seq Scan on attendance  (cost=0.00..4991.08 rows=7325 width=32) (actual time=0.009..14.613 rows=7521 loops=1)
+   Filter: ((note)::text ~~* '%справ%'::text)
+   Rows Removed by Filter: 242485
+   Buffers: shared hit=1866
+ Planning:
+   Buffers: shared hit=3
+ Planning Time: 0.077 ms
+ Execution Time: 14.833 ms
+(8 rows)
+
+CREATE INDEX
+                                                  QUERY PLAN                                                   
+---------------------------------------------------------------------------------------------------------------
+ Seq Scan on attendance  (cost=0.00..4991.08 rows=7325 width=32) (actual time=0.007..14.001 rows=7521 loops=1)
+   Filter: ((note)::text ~~* '%справ%'::text)
+   Rows Removed by Filter: 242485
+   Buffers: shared hit=1866
+ Planning:
+   Buffers: shared hit=22 read=1
+ Planning Time: 0.177 ms
+ Execution Time: 14.147 ms
+(8 rows)
+
+DROP INDEX
+5. Широкая выборка. Без индекса по статусу
+BEGIN
+DROP INDEX
+                                                    QUERY PLAN                                                     
+-------------------------------------------------------------------------------------------------------------------
+ Seq Scan on attendance  (cost=0.00..4991.08 rows=205030 width=32) (actual time=0.005..20.102 rows=204943 loops=1)
+   Filter: ((status)::text = 'present'::text)
+   Rows Removed by Filter: 45063
+   Buffers: shared hit=1866
+ Planning:
+   Buffers: shared hit=6
+ Planning Time: 0.075 ms
+ Execution Time: 23.840 ms
+(8 rows)
+
+ROLLBACK
+5. С индексом: большинство отметок имеют статус present
+                                                    QUERY PLAN                                                     
+-------------------------------------------------------------------------------------------------------------------
+ Seq Scan on attendance  (cost=0.00..4991.08 rows=205030 width=32) (actual time=0.005..20.155 rows=204943 loops=1)
+   Filter: ((status)::text = 'present'::text)
+   Rows Removed by Filter: 45063
+   Buffers: shared hit=1866
+ Planning:
+   Buffers: shared hit=20
+ Planning Time: 0.123 ms
+ Execution Time: 23.928 ms
+(8 rows)
+
+            index_name            |  size   
+----------------------------------+---------
+ idx_attendance_group_status_time | 12 MB
+ idx_attendance_status_time       | 1848 kB
+ idx_attendance_student_time      | 7720 kB
+(3 rows)
+

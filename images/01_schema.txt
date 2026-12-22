@@ -1,0 +1,20 @@
+BEGIN
+DROP VIEW
+psql:C:/Users/User/.codex/.chatgpt-projects/g-p-6b0be1aa03dc81918de0b7d18b1a0dc6/.runtime/lab8-clean/sql/01_schema.sql:4: NOTICE:  view "attendance_report" does not exist, skipping
+DROP TABLE
+psql:C:/Users/User/.codex/.chatgpt-projects/g-p-6b0be1aa03dc81918de0b7d18b1a0dc6/.runtime/lab8-clean/sql/01_schema.sql:5: NOTICE:  table "attendance" does not exist, skipping
+psql:C:/Users/User/.codex/.chatgpt-projects/g-p-6b0be1aa03dc81918de0b7d18b1a0dc6/.runtime/lab8-clean/sql/01_schema.sql:5: NOTICE:  table "lessons" does not exist, skipping
+psql:C:/Users/User/.codex/.chatgpt-projects/g-p-6b0be1aa03dc81918de0b7d18b1a0dc6/.runtime/lab8-clean/sql/01_schema.sql:5: NOTICE:  table "student_profiles" does not exist, skipping
+psql:C:/Users/User/.codex/.chatgpt-projects/g-p-6b0be1aa03dc81918de0b7d18b1a0dc6/.runtime/lab8-clean/sql/01_schema.sql:5: NOTICE:  table "students" does not exist, skipping
+psql:C:/Users/User/.codex/.chatgpt-projects/g-p-6b0be1aa03dc81918de0b7d18b1a0dc6/.runtime/lab8-clean/sql/01_schema.sql:5: NOTICE:  table "disciplines" does not exist, skipping
+psql:C:/Users/User/.codex/.chatgpt-projects/g-p-6b0be1aa03dc81918de0b7d18b1a0dc6/.runtime/lab8-clean/sql/01_schema.sql:5: NOTICE:  table "teachers" does not exist, skipping
+psql:C:/Users/User/.codex/.chatgpt-projects/g-p-6b0be1aa03dc81918de0b7d18b1a0dc6/.runtime/lab8-clean/sql/01_schema.sql:5: NOTICE:  table "study_groups" does not exist, skipping
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE VIEW
+COMMIT
